@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Study24h</title>
+
+<style>
+
+/* Background */
+
+body{
+font-family:'Segoe UI',sans-serif;
+margin:0;
+background:linear-gradient(135deg,#667eea,#764ba2);
+min-height:100vh;
+transition:0.3s;
+}
+
+.dark{
+background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+color:white;
+}
+
+/* Header */
+
+header{
+background:linear-gradient(90deg,#ff512f,#dd2476);
+color:white;
+padding:18px;
+text-align:center;
+box-shadow:0 3px 10px rgba(0,0,0,0.3);
+}
+
+.logo{
+font-size:30px;
+font-weight:bold;
+}
+
+.tagline{
+font-size:14px;
+opacity:0.9;
+}
+
+/* Login */
+
+.login-box{
+max-width:320px;
+margin:80px auto;
+background:white;
+padding:25px;
+border-radius:15px;
+text-align:center;
+box-shadow:0 5px 15px rgba(0,0,0,0.3);
+}
+
+.dark .login-box{
+background:#1e1e1e;
+}
+
+input,textarea{
+width:92%;
+padding:10px;
+margin:6px;
+border-radius:8px;
+border:1px solid #ccc;
+}
+
+textarea{
+height:80px;
+}
+
+/* Topbar */
+
+.topbar{
+display:flex;
+justify-content:space-between;
+padding:10px;
+background:linear-gradient(90deg,#36d1dc,#5b86e5);
+}
+
+/* Nav */
+
+nav{
+display:flex;
+flex-wrap:wrap;
+background:#222;
+}
+
+nav button{
+flex:1;
+color:white;
+background:transparent;
+border:none;
+padding:12px;
+font-weight:bold;
+}
+
+nav button:hover{
+background:linear-gradient(90deg,#ff512f,#dd2476);
+}
+
+/* Sections */
+
+.section{
+display:none;
+padding:18px;
+}
+
+.active{
+display:block;
+}
+
+/* Cards */
+
+.card{
+background:white;
+padding:14px;
+margin:12px 0;
+border-radius:15px;
+box-shadow:0 5px 12px rgba(0,0,0,0.2);
+}
+
+.dark .card{
+background:#2a2a2a;
+}
+
+/* Buttons */
+
+button{
+padding:9px 14px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+margin:4px;
+font-weight:bold;
+}
+
+.add{
+background:linear-gradient(90deg,#00c853,#64dd17);
+color:white;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<div class="logo">📚 Study24h</div>
+
+<div class="tagline">
+Your Daily Study Material Hub
+</div>
+
+</header>
+
+<!-- LOGIN -->
+
+<div id="loginPage" class="login-box">
+
+<h3>🔐 Login</h3>
+
+<input id="username" placeholder="Username">
+
+<input type="password"
+id="password"
+placeholder="Password">
+
+<button onclick="login()">Login</button>
+
+<p id="msg"></p>
+
+</div>
+
+<!-- MAIN SITE -->
+
+<div id="mainSite" style="display:none;">
+
+<div class="topbar">
+
+<input type="text"
+id="searchBox"
+placeholder="🔍 Search Study Material..."
+onkeyup="searchMaterial()">
+
+<button onclick="toggleDark()">🌙</button>
+
+</div>
+
+<nav>
+
+<button onclick="showSection('current')">
+Current
+</button>
+
+<button onclick="showSection('biology')">
+Biology
+</button>
+
+<button onclick="showSection('geography')">
+Geography
+</button>
+
+<button onclick="showSection('math')">
+Math
+</button>
+
+<button onclick="showSection('science')">
+Science
+</button>
+
+</nav>
+
+<!-- SUBJECTS -->
+
+<script>
+
+let subjects=[
+"current",
+"biology",
+"geography",
+"math",
+"science"
+];
+
+subjects.forEach(sub=>{
+
+document.write(`
+
+<div id="${sub}" class="section">
+
+<h2>${sub.toUpperCase()}</h2>
+
+<div id="${sub}List"></div>
+
+<textarea id="${sub}Input"
+placeholder="Add study material...">
+</textarea>
+
+<button class="add"
+onclick="addMaterial('${sub}')">
+Add Text
+</button>
+
+<input type="file"
+onchange="uploadPDF(event,'${sub}List')">
+
+<input type="file"
+accept="image/*"
+onchange="uploadImage(event,'${sub}List')">
+
+</div>
+
+`);
+
+});
+
+</script>
+
+</div>
+
+<script>
+
+/* LOGIN */
+
+function login(){
+
+let user=
+document.getElementById("username").value;
+
+let pass=
+document.getElementById("password").value;
+
+if(user=="admin" && pass=="1234"){
+
+document.getElementById("loginPage")
+.style.display="none";
+
+document.getElementById("mainSite")
+.style.display="block";
+
+showSection("current");
+
+loadData();
+
+}else{
+
+document.getElementById("msg")
+.innerText="❌ Wrong Login";
+
+}
+
+}
+
+/* SHOW SECTION */
+
+function showSection(section){
+
+document.querySelectorAll('.section')
+.forEach(sec=>{
+
+sec.classList.remove('active');
+
+});
+
+document.getElementById(section)
+.classList.add('active');
+
+}
+
+/* ADD TEXT */
+
+function addMaterial(type){
+
+let input=
+document.getElementById(type+"Input");
+
+let list=
+document.getElementById(type+"List");
+
+if(input.value.trim()!=""){
+
+let div=document.createElement("div");
+
+div.className="card";
+
+div.innerText=input.value;
+
+list.prepend(div);
+
+input.value="";
+
+saveData();
+
+}
+
+}
+
+/* PDF */
+
+function uploadPDF(event,listId){
+
+let file=event.target.files[0];
+
+let url=URL.createObjectURL(file);
+
+let link=document.createElement("a");
+
+link.href=url;
+
+link.target="_blank";
+
+link.innerText="📄 Open PDF";
+
+let div=document.createElement("div");
+
+div.className="card";
+
+div.appendChild(link);
+
+document.getElementById(listId)
+.prepend(div);
+
+saveData();
+
+}
+
+/* IMAGE */
+
+function uploadImage(event,listId){
+
+let file=event.target.files[0];
+
+let url=URL.createObjectURL(file);
+
+let img=document.createElement("img");
+
+img.src=url;
+
+img.style.width="100%";
+
+let div=document.createElement("div");
+
+div.className="card";
+
+div.appendChild(img);
+
+document.getElementById(listId)
+.prepend(div);
+
+saveData();
+
+}
+
+/* SEARCH */
+
+function searchMaterial(){
+
+let input=
+document.getElementById("searchBox")
+.value.toLowerCase();
+
+let cards=
+document.querySelectorAll(".card");
+
+cards.forEach(card=>{
+
+if(card.innerText
+.toLowerCase()
+.includes(input)){
+
+card.style.display="block";
+
+}else{
+
+card.style.display="none";
+
+}
+
+});
+
+}
+
+/* DARK */
+
+function toggleDark(){
+
+document.body.classList.toggle("dark");
+
+}
+
+/* SAVE */
+
+function saveData(){
+
+localStorage.setItem(
+"studyData",
+document.getElementById("mainSite")
+.innerHTML
+);
+
+}
+
+/* LOAD */
+
+function loadData(){
+
+let data=
+localStorage.getItem("studyData");
+
+if(data){
+
+document.getElementById("mainSite")
+.innerHTML=data;
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
